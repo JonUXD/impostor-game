@@ -1,0 +1,232 @@
+/* ===== Reset & Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation; /* eliminates 300ms tap delay */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #1a1a2e;
+  color: #eaeaea;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+#app {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* ===== Screen visibility ===== */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.screen.hidden {
+  display: none;
+}
+
+/* ===== Typography ===== */
+h1 {
+  font-size: 2rem;
+  color: #e94560;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: #a0a0b0;
+}
+
+/* ===== Buttons ===== */
+button {
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+  min-width: 120px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.primary-btn {
+  background: #e94560;
+  color: white;
+  width: 100%;
+}
+
+.secondary-btn {
+  background: #2d2d44;
+  color: #eaeaea;
+}
+
+.danger-btn {
+  background: #c0392b;
+  color: white;
+}
+
+/* ===== Setup Screen ===== */
+.setup-section {
+  width: 100%;
+  text-align: left;
+}
+
+.setup-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+textarea#player-names {
+  width: 100%;
+  padding: 0.8rem;
+  border-radius: 10px;
+  border: 2px solid #3a3a5a;
+  background: #16213e;
+  color: white;
+  font-size: 1rem;
+  resize: none;
+  font-family: inherit;
+}
+
+textarea#player-names:focus {
+  border-color: #e94560;
+  outline: none;
+}
+
+.mode-options {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.mode-btn {
+  flex: 1;
+  background: #16213e;
+  color: #eaeaea;
+  font-size: 0.85rem;
+  padding: 0.7rem 0.5rem;
+  border: 2px solid #3a3a5a;
+}
+
+.mode-btn.selected {
+  background: #e94560;
+  border-color: #e94560;
+  color: white;
+}
+
+/* ===== Custom Words Screen ===== */
+#custom-words-inputs {
+  width: 100%;
+}
+
+.word-input {
+  width: 100%;
+  padding: 0.8rem;
+  margin-bottom: 0.6rem;
+  border-radius: 10px;
+  border: 2px solid #3a3a5a;
+  background: #16213e;
+  color: white;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.word-input:focus {
+  border-color: #e94560;
+  outline: none;
+}
+
+.nav-buttons {
+  display: flex;
+  width: 100%;
+  gap: 0.8rem;
+}
+
+.nav-buttons button {
+  flex: 1;
+}
+
+/* ===== Role Reveal Screen ===== */
+#reveal-area {
+  width: 100%;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed #3a3a5a;
+  border-radius: 20px;
+  background: #16213e;
+  padding: 2rem;
+  margin: 1rem 0;
+  user-select: none;                /* suppress text selection */
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;      /* suppress iOS long-press menu */
+}
+
+#reveal-instruction {
+  font-size: 1.2rem;
+  color: #a0a0b0;
+}
+
+#reveal-content {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+#reveal-content.hidden {
+  display: none;
+}
+
+#reveal-role {
+  color: #e94560;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+#reveal-hint {
+  font-size: 1rem;
+}
+
+/* Hold active state feedback (applied via JS) */
+#reveal-area.holding {
+  background: #2d2d44;
+  border-color: #e94560;
+  transform: scale(0.98);
+}
+
+/* ===== Post-Reveal & Gameplay ===== */
+#post-reveal-screen,
+#gameplay-screen {
+  justify-content: center;
+  gap: 2rem;
+}

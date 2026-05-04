@@ -1,0 +1,780 @@
+--- index.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Impostor Party Game</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen">
+      <h1>Impostor Game</h1>
+      <div class="setup-section">
+        <label for="player-names">Player Names</label>
+        <textarea id="player-names" placeholder="Enter names, separated by commas (min 3)" rows="3"></textarea>
+        <p class="hint">Example: Alice, Bob, Charlie</p>
+      </div>
+      <div class="setup-section">
+        <label>Word Mode</label>
+        <div class="mode-options">
+          <button class="mode-btn selected" data-mode="both">Both</button>
+          <button class="mode-btn" data-mode="existing">Existing Only</button>
+          <button class="mode-btn" data-mode="custom">Custom Only</button>
+        </div>
+      </div>
+      <button id="start-btn" class="primary-btn">Start Game</button>
+    </div>
+
+    <!-- Custom Words Input Screen -->
+    <div id="custom-words-screen" class="screen hidden">
+      <h2 id="custom-words-player-label">Player X, enter your words</h2>
+      <p class="hint">Up to 5 words (optional) – leave empty to skip</p>
+      <div id="custom-words-inputs">
+        <input type="text" class="word-input" placeholder="Word 1">
+        <input type="text" class="word-input" placeholder="Word 2">
+        <input type="text" class="word-input" placeholder="Word 3">
+        <input type="text" class="word-input" placeholder="Word 4">
+        <input type="text" class="word-input" placeholder="Word 5">
+      </div>
+      <div class="nav-buttons">
+        <button id="custom-words-back-btn" class="secondary-btn" style="display:none;">Back</button>
+        <button id="custom-words-next-btn" class="primary-btn">Next</button>
+      </div>
+    </div>
+
+    <!-- Role Reveal Screen -->
+    <div id="role-reveal-screen" class="screen hidden">
+      <h2 id="reveal-player-name">Pass to [Player]</h2>
+      <div id="reveal-area">
+        <p id="reveal-instruction">Press and hold to reveal</p>
+        <div id="reveal-content" class="hidden">
+          <p id="reveal-role"></p>
+          <p id="reveal-hint" class="hint"></p>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button id="reveal-back-btn" class="secondary-btn">Back</button>
+        <button id="reveal-next-btn" class="primary-btn">Next Player</button>
+      </div>
+    </div>
+
+    <!-- Post-Reveal (All Roles Assigned) -->
+    <div id="post-reveal-screen" class="screen hidden">
+      <h2>All roles assigned</h2>
+      <button id="start-game-btn" class="primary-btn">Start Game</button>
+    </div>
+
+    <!-- Gameplay Active (During Round) -->
+    <div id="gameplay-screen" class="screen hidden">
+      <h2>Game in progress</h2>
+      <button id="next-round-btn" class="primary-btn">Next Round</button>
+      <button id="restart-btn" class="danger-btn">Restart Game</button>
+    </div>
+  </div>
+
+  <!-- JavaScript Files (order matters) -->
+  <script src="js/constants.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+
+--- package.json ---
+{
+  "name": "impostor-game",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "serve"
+  },
+  "devDependencies": {
+    "serve": "^14.2.3"
+  }
+}
+
+--- tools/config.json ---
+{
+  "include_extensions": [".tsx", ".ts", ".json", ".js", ".css", ".md", ".html", ".md", ".sh"],
+  "exclude_folders": [".git", "node_modules"],
+  "exclude_files": [".env", ".DS_Store", "package-lock.json", "output_all_code.txt"]
+}
+
+
+--- css/style.css ---
+/* ===== Reset & Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation; /* eliminates 300ms tap delay */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #1a1a2e;
+  color: #eaeaea;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+#app {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* ===== Screen visibility ===== */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.screen.hidden {
+  display: none;
+}
+
+/* ===== Typography ===== */
+h1 {
+  font-size: 2rem;
+  color: #e94560;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: #a0a0b0;
+}
+
+/* ===== Buttons ===== */
+button {
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+  min-width: 120px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.primary-btn {
+  background: #e94560;
+  color: white;
+  width: 100%;
+}
+
+.secondary-btn {
+  background: #2d2d44;
+  color: #eaeaea;
+}
+
+.danger-btn {
+  background: #c0392b;
+  color: white;
+}
+
+/* ===== Setup Screen ===== */
+.setup-section {
+  width: 100%;
+  text-align: left;
+}
+
+.setup-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+textarea#player-names {
+  width: 100%;
+  padding: 0.8rem;
+  border-radius: 10px;
+  border: 2px solid #3a3a5a;
+  background: #16213e;
+  color: white;
+  font-size: 1rem;
+  resize: none;
+  font-family: inherit;
+}
+
+textarea#player-names:focus {
+  border-color: #e94560;
+  outline: none;
+}
+
+.mode-options {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.mode-btn {
+  flex: 1;
+  background: #16213e;
+  color: #eaeaea;
+  font-size: 0.85rem;
+  padding: 0.7rem 0.5rem;
+  border: 2px solid #3a3a5a;
+}
+
+.mode-btn.selected {
+  background: #e94560;
+  border-color: #e94560;
+  color: white;
+}
+
+/* ===== Custom Words Screen ===== */
+#custom-words-inputs {
+  width: 100%;
+}
+
+.word-input {
+  width: 100%;
+  padding: 0.8rem;
+  margin-bottom: 0.6rem;
+  border-radius: 10px;
+  border: 2px solid #3a3a5a;
+  background: #16213e;
+  color: white;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.word-input:focus {
+  border-color: #e94560;
+  outline: none;
+}
+
+.nav-buttons {
+  display: flex;
+  width: 100%;
+  gap: 0.8rem;
+}
+
+.nav-buttons button {
+  flex: 1;
+}
+
+/* ===== Role Reveal Screen ===== */
+#reveal-area {
+  width: 100%;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed #3a3a5a;
+  border-radius: 20px;
+  background: #16213e;
+  padding: 2rem;
+  margin: 1rem 0;
+  user-select: none;                /* suppress text selection */
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;      /* suppress iOS long-press menu */
+}
+
+#reveal-instruction {
+  font-size: 1.2rem;
+  color: #a0a0b0;
+}
+
+#reveal-content {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+#reveal-content.hidden {
+  display: none;
+}
+
+#reveal-role {
+  color: #e94560;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+#reveal-hint {
+  font-size: 1rem;
+}
+
+/* Hold active state feedback (applied via JS) */
+#reveal-area.holding {
+  background: #2d2d44;
+  border-color: #e94560;
+  transform: scale(0.98);
+}
+
+/* ===== Post-Reveal & Gameplay ===== */
+#post-reveal-screen,
+#gameplay-screen {
+  justify-content: center;
+  gap: 2rem;
+}
+
+--- js/constants.js ---
+// ===== Config =====
+const CONFIG = {
+  MIN_PLAYERS: 3,
+  MAX_CUSTOM_WORDS_PER_PLAYER: 5,
+  IMPOSTOR_COUNT: 1,
+};
+
+// ===== Existing Word Pool =====
+const EXISTING_WORDS = [
+  { word: "Pizza", hints: ["food", "italian", "round"] },
+  { word: "Batman", hints: ["superhero", "dark", "gotham"] },
+  { word: "Winter", hints: ["season", "cold", "snow"] },
+  { word: "Guitar", hints: ["instrument", "strings", "music"] },
+  { word: "Rainbow", hints: ["colors", "sky", "weather"] },
+  { word: "Shark", hints: ["animal", "ocean", "teeth"] },
+  { word: "Birthday", hints: ["celebration", "cake", "candles"] },
+  { word: "Pirate", hints: ["ship", "treasure", "eye patch"] },
+  { word: "Fire", hints: ["hot", "flame", "camping"] },
+  { word: "Moon", hints: ["space", "night", "crater"] },
+  { word: "Robot", hints: ["technology", "metal", "machine"] },
+  { word: "Ice cream", hints: ["dessert", "cold", "cone"] },
+  { word: "Doctor", hints: ["hospital", "white coat", "health"] },
+  { word: "Helicopter", hints: ["fly", "blades", "sky"] },
+  { word: "Volcano", hints: ["mountain", "lava", "eruption"] },
+  { word: "Diamond", hints: ["jewel", "hard", "ring"] },
+  { word: "Jungle", hints: ["forest", "tropical", "animals"] },
+  { word: "Camera", hints: ["photo", "lens", "flash"] },
+  { word: "Ghost", hints: ["spooky", "invisible", "haunt"] },
+  { word: "Library", hints: ["books", "quiet", "study"] },
+  { word: "Castle", hints: ["king", "stone", "medieval"] },
+  { word: "Electricity", hints: ["power", "bulb", "energy"] },
+  { word: "Telescope", hints: ["space", "stars", "lens"] },
+  { word: "Painting", hints: ["art", "brush", "canvas"] },
+  { word: "Bicycle", hints: ["wheels", "ride", "pedal"] }
+];
+
+--- js/events.js ---
+// ===== Event Setup =====
+function setupEventListeners() {
+  // -- Setup screen --
+  document.getElementById('start-btn').addEventListener('click', handleStartGame);
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', handleModeSelect);
+  });
+
+  // -- Custom words input --
+  document.getElementById('custom-words-next-btn').addEventListener('click', handleCustomWordsNext);
+  document.getElementById('custom-words-back-btn').addEventListener('click', handleCustomWordsBack);
+
+  // -- Role reveal: hold-to-reveal --
+  const revealArea = document.getElementById('reveal-area');
+  revealArea.addEventListener('touchstart', onRevealTouchStart, { passive: false });
+  revealArea.addEventListener('touchend', onRevealTouchEnd);
+  revealArea.addEventListener('touchcancel', onRevealTouchEnd);
+  revealArea.addEventListener('contextmenu', e => e.preventDefault()); // suppress long-press menu
+
+  // -- Role reveal navigation --
+  document.getElementById('reveal-next-btn').addEventListener('click', handleRevealNext);
+  document.getElementById('reveal-back-btn').addEventListener('click', handleRevealBack);
+
+  // -- Post-reveal --
+  document.getElementById('start-game-btn').addEventListener('click', () => {
+    STATE.currentPhase = 'gameplay';
+    renderGameplay();
+  });
+
+  // -- Gameplay --
+  document.getElementById('next-round-btn').addEventListener('click', () => {
+    startNewRound();
+    renderRoleReveal();
+  });
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    resetGame();
+    renderSetup();
+  });
+}
+
+// ===== Setup Handlers =====
+function handleStartGame() {
+  const namesInput = document.getElementById('player-names').value.trim();
+  if (!namesInput) return;
+
+  const names = namesInput.split(',').map(n => n.trim()).filter(n => n.length > 0);
+
+  if (names.length < CONFIG.MIN_PLAYERS) {
+    alert(`Enter at least ${CONFIG.MIN_PLAYERS} players.`);
+    return;
+  }
+
+  initGame(names, STATE.mode);
+
+  // After init, STATE.currentPhase determines next screen
+  if (STATE.currentPhase === 'custom-input') {
+    renderCustomWordsInput();
+  } else {
+    renderRoleReveal();
+  }
+}
+
+function handleModeSelect(e) {
+  const btn = e.currentTarget;
+  const mode = btn.dataset.mode;
+  STATE.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ===== Custom Words Handlers =====
+function handleCustomWordsNext() {
+  const inputs = document.querySelectorAll('.word-input');
+  const words = [];
+  inputs.forEach(inp => {
+    const val = inp.value.trim();
+    if (val) words.push(val);
+  });
+  addCustomWords(words);
+
+  const finished = moveToNextCustomPlayer();
+  if (finished) {
+    // All custom words done, now start round
+    renderRoleReveal();
+  } else {
+    renderCustomWordsInput();
+  }
+}
+
+function handleCustomWordsBack() {
+  // Just go back to previous player, without saving current (allow re-do)
+  if (STATE.customInputPlayerIndex > 0) {
+    STATE.customInputPlayerIndex--;
+    renderCustomWordsInput();
+  }
+}
+
+// ===== Role Reveal Handlers (Hold-to-Reveal) =====
+function onRevealTouchStart(e) {
+  e.preventDefault();  // prevent any default long-press / selection
+  showRevealContent();
+}
+
+function onRevealTouchEnd(e) {
+  hideRevealContent();
+}
+
+function handleRevealNext() {
+  // Move to next player, or to post-reveal if last
+  const isLast = STATE.revealPlayerIndex === STATE.players.length - 1;
+
+  if (isLast) {
+    STATE.currentPhase = 'post-reveal';
+    renderPostReveal();
+  } else {
+    STATE.revealPlayerIndex++;
+    renderRoleReveal();
+  }
+}
+
+function handleRevealBack() {
+  // Go back one player, pre‑reveal screen (content hidden)
+  if (STATE.revealPlayerIndex > 0) {
+    STATE.revealPlayerIndex--;
+    renderRoleReveal();
+  }
+}
+
+--- js/ui.js ---
+// ===== Screen Navigation =====
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(screenId).classList.remove('hidden');
+}
+
+// ===== Setup Screen =====
+function renderSetup() {
+  showScreen('setup-screen');
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  modeBtns.forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.mode === STATE.mode);
+  });
+  document.getElementById('player-names').value = '';
+}
+
+// ===== Custom Words Input Screen =====
+function renderCustomWordsInput() {
+  showScreen('custom-words-screen');
+  const playerName = STATE.players[STATE.customInputPlayerIndex];
+  document.getElementById('custom-words-player-label').textContent =
+    `${playerName}, enter your words`;
+  document.querySelectorAll('.word-input').forEach(inp => (inp.value = ''));
+  const backBtn = document.getElementById('custom-words-back-btn');
+  backBtn.style.display = STATE.customInputPlayerIndex > 0 ? 'block' : 'none';
+}
+
+// ===== Role Reveal Screen =====
+function renderRoleReveal() {
+  showScreen('role-reveal-screen');
+  const playerName = STATE.players[STATE.revealPlayerIndex];
+  document.getElementById('reveal-player-name').textContent =
+    `Pass to ${playerName}`;
+  hideRevealContent(); // reset reveal area to hidden
+  const backBtn = document.getElementById('reveal-back-btn');
+  backBtn.style.display = STATE.revealPlayerIndex > 0 ? 'inline-block' : 'none';
+  const nextBtn = document.getElementById('reveal-next-btn');
+  nextBtn.textContent =
+    STATE.revealPlayerIndex === STATE.players.length - 1 ? 'Done' : 'Next Player';
+}
+
+// ===== Post‑Reveal & Gameplay =====
+function renderPostReveal() {
+  showScreen('post-reveal-screen');
+}
+
+function renderGameplay() {
+  showScreen('gameplay-screen');
+}
+
+// ===== Reveal Content (Hold‑to‑Reveal) =====
+function showRevealContent() {
+  document.getElementById('reveal-instruction').classList.add('hidden');
+  const contentDiv = document.getElementById('reveal-content');
+  contentDiv.classList.remove('hidden');
+
+  const rolePara = document.getElementById('reveal-role');
+  const hintPara = document.getElementById('reveal-hint');
+
+  if (isImpostor(STATE.revealPlayerIndex)) {
+    rolePara.textContent = 'You are the impostor';
+    // Show hint only if the current word is from the existing pool
+    const wordObj = EXISTING_WORDS.find(w => w.word === STATE.currentWord);
+    if (wordObj && wordObj.hints.length > 0) {
+      hintPara.textContent =
+        `Hint: ${wordObj.hints[Math.floor(Math.random() * wordObj.hints.length)]}`;
+    } else {
+      hintPara.textContent = '';
+    }
+  } else {
+    rolePara.textContent = STATE.currentWord;
+    hintPara.textContent = '';
+  }
+
+  document.getElementById('reveal-area').classList.add('holding');
+}
+
+function hideRevealContent() {
+  document.getElementById('reveal-instruction').classList.remove('hidden');
+  document.getElementById('reveal-content').classList.add('hidden');
+  document.getElementById('reveal-area').classList.remove('holding');
+}
+
+--- js/main.js ---
+// ===== App Initialization =====
+document.addEventListener('DOMContentLoaded', () => {
+  setupEventListeners();
+  renderSetup();
+});
+
+--- js/state.js ---
+// ===== Game State =====
+const STATE = {
+  // Setup
+  players: [],
+  mode: 'both',          // 'existing' | 'custom' | 'both'
+  
+  // Custom words pool (accumulated across all players)
+  customWords: [],
+  
+  // Current round
+  currentWord: null,     // string
+  impostorIndices: [],   // array of numbers (player indices)
+  
+  // Flow tracking
+  currentPhase: 'setup', // 'setup' | 'custom-input' | 'role-reveal' | 'post-reveal' | 'gameplay'
+  revealPlayerIndex: 0,  // which player is currently revealing
+  customInputPlayerIndex: 0, // whose turn to input custom words
+};
+
+// ===== Setup =====
+function initGame(players, mode) {
+  STATE.players = players;
+  STATE.mode = mode;
+  STATE.customWords = [];
+  STATE.currentWord = null;
+  STATE.impostorIndices = [];
+  STATE.customInputPlayerIndex = 0;
+
+  // Determine next phase: if mode involves custom words, go to input. Otherwise start round.
+  if (mode === 'custom' || mode === 'both') {
+    STATE.currentPhase = 'custom-input';
+  } else {
+    startNewRound();
+  }
+}
+
+function resetGame() {
+  STATE.players = [];
+  STATE.mode = 'both';
+  STATE.customWords = [];
+  STATE.currentWord = null;
+  STATE.impostorIndices = [];
+  STATE.currentPhase = 'setup';
+  STATE.revealPlayerIndex = 0;
+  STATE.customInputPlayerIndex = 0;
+}
+
+// ===== Custom Words =====
+function addCustomWords(wordsArray) {
+  // wordsArray is an array of trimmed strings (can be empty)
+  STATE.customWords = STATE.customWords.concat(wordsArray.filter(w => w.length > 0));
+}
+
+// ===== Round Management =====
+function startNewRound() {
+  // Pick word from appropriate pool(s)
+  const customPool = STATE.customWords;
+  const existingPool = EXISTING_WORDS.map(w => w.word);
+  
+  let pool;
+  
+  if (STATE.mode === 'custom') {
+    if (customPool.length === 0) {
+      // Fallback to existing if custom pool empty (shouldn't normally happen but safe)
+      pool = existingPool;
+    } else {
+      pool = customPool;
+    }
+  } else if (STATE.mode === 'existing') {
+    pool = existingPool;
+  } else { // 'both'
+    const customAvailable = customPool.length > 0;
+    const existingAvailable = existingPool.length > 0;
+    
+    if (customAvailable && existingAvailable) {
+      // 50% coin flip
+      pool = Math.random() < 0.5 ? customPool : existingPool;
+    } else if (customAvailable) {
+      pool = customPool;
+    } else {
+      pool = existingPool;
+    }
+  }
+  
+  if (pool.length === 0) {
+    // Should never happen (existing pool always has words) but fatal safety:
+    pool = EXISTING_WORDS.map(w => w.word);
+  }
+  
+  STATE.currentWord = pool[Math.floor(Math.random() * pool.length)];
+  
+  // Assign impostor(s)
+  assignImpostors();
+  
+  // Move to role reveal
+  STATE.revealPlayerIndex = 0;
+  STATE.currentPhase = 'role-reveal';
+}
+
+function assignImpostors() {
+  const count = CONFIG.IMPOSTOR_COUNT;
+  const playerCount = STATE.players.length;
+  
+  if (playerCount <= count) {
+    // All impostors? Edge case: minimum 3 players, 1 impostor. But if count == playerCount, everyone is impostor.
+    STATE.impostorIndices = Array.from({ length: playerCount }, (_, i) => i);
+    return;
+  }
+  
+  // Randomly select unique impostor indices
+  const shuffled = [...Array(playerCount).keys()].sort(() => Math.random() - 0.5);
+  STATE.impostorIndices = shuffled.slice(0, count);
+}
+
+// ===== Player Role Helpers =====
+function isImpostor(playerIndex) {
+  return STATE.impostorIndices.includes(playerIndex);
+}
+
+function getImpostorHint() {
+  // Find the existing word object to get hints
+  const wordObj = EXISTING_WORDS.find(w => w.word === STATE.currentWord);
+  
+  if (!wordObj || wordObj.hints.length === 0) return null;
+  
+  // Return one random hint
+  return wordObj.hints[Math.floor(Math.random() * wordObj.hints.length)];
+}
+
+// ===== Custom Words Input Navigation =====
+function moveToNextCustomPlayer() {
+  STATE.customInputPlayerIndex++;
+  
+  if (STATE.customInputPlayerIndex >= STATE.players.length) {
+    // All players have given their custom words, start round
+    startNewRound();
+    return true; // indicate we've moved to round
+  }
+  return false; // still in custom input phase
+}
+
+================================================================================
+METADATA
+================================================================================
+
+Files Parsed: 9
+Total Characters: 20178
+
+File List:
+----------------------------------------
+css/style.css: 3667 characters
+index.html: 3321 characters
+js/constants.js: 1695 characters
+js/events.js: 3807 characters
+js/main.js: 133 characters
+js/state.js: 4103 characters
+js/ui.js: 3061 characters
+package.json: 160 characters
+tools/config.json: 231 characters
+
+Directory Structure:
+----------------------------------------
+impostor-game/
+├── css/
+│   └── style.css
+├── js/
+│   ├── constants.js
+│   ├── events.js
+│   ├── main.js
+│   ├── state.js
+│   └── ui.js
+├── tools/
+│   └── config.json
+├── index.html
+└── package.json
+
+Generated at:
+Local: 2026-05-04 19:06:34 
+UTC:   2026-05-04 17:06:34 UTC
+Timestamp: 1777914394

@@ -1,0 +1,5 @@
+{
+  "include_extensions": [".tsx", ".ts", ".json", ".js", ".css", ".md", ".html", ".md", ".sh"],
+  "exclude_folders": [".git", "node_modules"],
+  "exclude_files": [".env", ".DS_Store", "package-lock.json", "output_all_code.txt"]
+}

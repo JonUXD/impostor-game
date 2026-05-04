@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Impostor Party Game</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen">
+      <h1>Impostor Game</h1>
+      <div class="setup-section">
+        <label for="player-names">Player Names</label>
+        <textarea id="player-names" placeholder="Enter names, separated by commas (min 3)" rows="3"></textarea>
+        <p class="hint">Example: Alice, Bob, Charlie</p>
+      </div>
+      <div class="setup-section">
+        <label>Word Mode</label>
+        <div class="mode-options">
+          <button class="mode-btn selected" data-mode="both">Both</button>
+          <button class="mode-btn" data-mode="existing">Existing Only</button>
+          <button class="mode-btn" data-mode="custom">Custom Only</button>
+        </div>
+      </div>
+      <button id="start-btn" class="primary-btn">Start Game</button>
+    </div>
+
+    <!-- Custom Words Input Screen -->
+    <div id="custom-words-screen" class="screen hidden">
+      <h2 id="custom-words-player-label">Player X, enter your words</h2>
+      <p class="hint">Up to 5 words (optional) – leave empty to skip</p>
+      <div id="custom-words-inputs">
+        <input type="text" class="word-input" placeholder="Word 1">
+        <input type="text" class="word-input" placeholder="Word 2">
+        <input type="text" class="word-input" placeholder="Word 3">
+        <input type="text" class="word-input" placeholder="Word 4">
+        <input type="text" class="word-input" placeholder="Word 5">
+      </div>
+      <div class="nav-buttons">
+        <button id="custom-words-back-btn" class="secondary-btn" style="display:none;">Back</button>
+        <button id="custom-words-next-btn" class="primary-btn">Next</button>
+      </div>
+    </div>
+
+    <!-- Role Reveal Screen -->
+    <div id="role-reveal-screen" class="screen hidden">
+      <h2 id="reveal-player-name">Pass to [Player]</h2>
+      <div id="reveal-area">
+        <p id="reveal-instruction">Press and hold to reveal</p>
+        <div id="reveal-content" class="hidden">
+          <p id="reveal-role"></p>
+          <p id="reveal-hint" class="hint"></p>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button id="reveal-back-btn" class="secondary-btn">Back</button>
+        <button id="reveal-next-btn" class="primary-btn">Next Player</button>
+      </div>
+    </div>
+
+    <!-- Post-Reveal (All Roles Assigned) -->
+    <div id="post-reveal-screen" class="screen hidden">
+      <h2>All roles assigned</h2>
+      <button id="start-game-btn" class="primary-btn">Start Game</button>
+    </div>
+
+    <!-- Gameplay Active (During Round) -->
+    <div id="gameplay-screen" class="screen hidden">
+      <h2>Game in progress</h2>
+      <button id="next-round-btn" class="primary-btn">Next Round</button>
+      <button id="restart-btn" class="danger-btn">Restart Game</button>
+    </div>
+  </div>
+
+  <!-- JavaScript Files (order matters) -->
+  <script src="js/constants.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
